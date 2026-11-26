@@ -1,7 +1,13 @@
+import argparse
+
 import cvxpy as cp
 import torch
 
 from cvxpylayers.torch import CvxpyLayer
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--solver", type=str.upper, choices=("DIFFCP", "MOREAU", "CUCLARABEL"))
+args = parser.parse_args()
 
 n, m = 2, 3
 x = cp.Variable(n)
@@ -12,36 +18,24 @@ objective = cp.Minimize(0.5 * cp.pnorm(A @ x - b, p=1))
 problem = cp.Problem(objective, constraints)
 assert problem.is_dpp()
 
-# On the CPU:
-cvxpylayer = CvxpyLayer(problem, parameters=[A, b], variables=[x])
-A_tch = torch.randn(m, n, requires_grad=True)
-b_tch = torch.randn(m, requires_grad=True)
 
-# solve the problem
-(solution,) = cvxpylayer(A_tch, b_tch)
-
-# compute the gradient of the sum of the solution with respect to A, b
-solution.sum().backward()
-print(solution)
-print(A_tch.grad)
-print(b_tch.grad)
-
-# On the GPU (requires CuClarabel):
-try:
-    device = torch.device("cuda")
-    cvxpylayer = CvxpyLayer(
-        problem, parameters=[A, b], variables=[x], solver=cp.CUCLARABEL
-    ).to(device)
+def solve_and_differentiate(solver, device):
+    layer = CvxpyLayer(problem, parameters=[A, b], variables=[x], solver=solver).to(device)
     A_tch = torch.randn(m, n, requires_grad=True, device=device)
     b_tch = torch.randn(m, requires_grad=True, device=device)
 
-    # solve the problem
-    (solution,) = cvxpylayer(A_tch, b_tch)
-
-    # compute the gradient of the sum of the solution with respect to A, b
+    (solution,) = layer(A_tch, b_tch)
     solution.sum().backward()
     print(solution)
     print(A_tch.grad)
     print(b_tch.grad)
-except Exception as e:
-    print(f"GPU example skipped: {e}")
+
+
+solve_and_differentiate(args.solver, "cuda" if args.solver == cp.CUCLARABEL else "cpu")
+
+# Also demonstrate the optional GPU backend when no solver was requested.
+if args.solver is None and torch.cuda.is_available():
+    try:
+        solve_and_differentiate(cp.CUCLARABEL, "cuda")
+    except Exception as e:
+        print(f"GPU example skipped: {e}")
