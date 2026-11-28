@@ -18,7 +18,7 @@ CVXPYlayers supports multiple solver backends for different use cases.
 
 Omitting `solver` (or passing `None`) selects Moreau.
 Select `solver=cp.DIFFCP` to use DIFFCP. A backend is selected at construction;
-`solver_args` configures that backend at call time.
+`solver_args` configures that backend. Call-time overrides depend on the backend and frontend.
 
 ### At Construction
 
@@ -126,10 +126,10 @@ layer = CvxpyLayer(
     variables=[x],
     solver_args={"max_iter": 300, "ipm_settings": {"tol_gap_abs": 1e-8}}
 )
-
-# At call time (override for this call)
-(x,) = layer(A_tensor, b_tensor, solver_args={"max_iter": 500})
 ```
+
+See the [Moreau integration guide](https://moreau.so/guide/cvxpylayers-integration.html#solver-arguments) for which options can be set
+at construction or per call.
 
 ### Common Arguments
 
