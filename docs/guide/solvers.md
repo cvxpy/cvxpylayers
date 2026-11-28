@@ -116,8 +116,7 @@ layer = CvxpyLayer(
 
 ## Solver Arguments
 
-Use `solver_args` to configure the selected solver. For Moreau, set defaults at
-layer construction:
+Pass solver-specific settings via `solver_args`:
 
 ```python
 # At construction (defaults for all calls)
@@ -129,27 +128,8 @@ layer = CvxpyLayer(
 )
 ```
 
-### Moreau: When to Set Options
-
-With Moreau 0.5.0, set `max_iter` and `ipm_settings` at construction for
-eager PyTorch and JAX on CPU. To use different settings on those paths,
-construct a separate layer.
-
-| Layer frontend | Construction defaults | Per-call `max_iter` and `ipm_settings` |
-|---|---|---|
-| PyTorch (eager, CPU) | Yes | Not reliable. In particular, `max_iter` is ignored. |
-| PyTorch (`torch.compile`, CPU) | Yes | Supported for settings fixed when tracing; the layer selects a solver for those settings. |
-| JAX (CPU, including `jax.jit`) | Yes | Not reliable. A `max_iter` override can be ignored or affect a later solve. |
-| JAX (CUDA native FFI) | Not applied for these options in Moreau 0.5.0 | Not applied. |
-| MLX (CPU) | Yes | Supported; the layer creates a solver with the supplied settings for each solve. |
-
-| Option | Where to set it |
-|---|---|
-| `solver=cp.MOREAU` | Layer constructor keyword; selects the layer backend. |
-| `solver_args={"solver": "ipm"}` | Layer constructor; selects an algorithm within Moreau. |
-| `max_iter` | Constructor `solver_args`, or per-call `solver_args` on the paths listed above. |
-| `ipm_settings` (e.g. `tol_gap_abs`, `tol_gap_rel`, `tol_feas`) | Same as `max_iter`. A per-call `ipm_settings` replaces the constructor entry on the paths that support it; it is not a nested merge. |
-| `warm_start=True` | Call keyword on PyTorch and JAX, separate from `solver_args`. |
+See the [Moreau integration guide](https://moreau.so/guide/cvxpylayers-integration.html#solver-arguments) for which options can be set
+at construction or per call.
 
 ### Common Arguments
 
