@@ -233,11 +233,17 @@ CVXPYlayers supports multiple solvers including [Moreau](https://docs.moreau.so/
 [SCS](https://github.com/cvxgrp/scs), and [CuClarabel](https://github.com/oxfordcontrol/Clarabel.jl/tree/CuClarabel/).
 
 ### Passing arguments to the solvers
-Pass Moreau settings through `solver_args`:
+Set Moreau defaults at layer construction:
 
 ```python
-layer(*parameters, solver_args={"max_iter": 300, "ipm_settings": {"tol_gap_abs": 1e-8}})
+layer = CvxpyLayer(
+    problem, parameters=[A, b], variables=[x],
+    solver_args={"max_iter": 300, "ipm_settings": {"tol_gap_abs": 1e-8}},
+)
 ```
+
+[Per-call Moreau options](docs/guide/solvers.md#moreau-when-to-set-options)
+depend on the frontend.
 
 To use the previous DIFFCP/SCS backend, select it when constructing the layer:
 

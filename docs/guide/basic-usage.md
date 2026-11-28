@@ -130,18 +130,18 @@ class OptimizationNet(nn.Module):
         return x
 ```
 
-## Solver Arguments at Call Time
+## Solver Arguments
 
-Override solver settings per-call:
+Set Moreau defaults at layer construction:
 
 ```python
-# Default solver args in constructor
 layer = CvxpyLayer(problem, parameters=[A], variables=[x],
                    solver_args={"max_iter": 300})
-
-# Override at call time
-(solution,) = layer(A_tensor, solver_args={"max_iter": 500, "ipm_settings": {"tol_gap_abs": 1e-8}})
+(solution,) = layer(A_tensor)
 ```
+
+[Moreau option timing](solvers.md) depends on the
+frontend.
 
 ## Error Handling
 
