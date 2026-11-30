@@ -72,12 +72,13 @@ layer = CvxpyLayer(
 
 ## Batching
 
-Dual variables work with batched parameters:
+Dual variables work with batched parameters. Reuse the layer from the Basic Usage example:
 
 ```python
 # Batch of 32 problems
 c_batch = torch.randn(32, n, requires_grad=True)
-b_batch = torch.randn(32, requires_grad=True)
+# With x >= 0 and sum(x) == b, each right-hand side must be nonnegative.
+b_batch = torch.linspace(0.5, 1.5, 32, requires_grad=True)
 
 x_opt, eq_dual = layer(c_batch, b_batch)
 # x_opt: (32, n)
