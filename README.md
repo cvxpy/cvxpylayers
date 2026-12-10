@@ -285,7 +285,7 @@ CVXPYlayers carries an Apache 2.0 license.
 ## Citing
 If you use CVXPYlayers for research, please cite our accompanying [NeurIPS paper](https://web.stanford.edu/~boyd/papers/pdf/diff_cvxpy.pdf):
 
-```
+```bibtex
 @inproceedings{cvxpylayers2019,
   author={Agrawal, A. and Amos, B. and Barratt, S. and Boyd, S. and Diamond, S. and Kolter, Z.},
   title={Differentiable Convex Optimization Layers},
@@ -296,7 +296,7 @@ If you use CVXPYlayers for research, please cite our accompanying [NeurIPS paper
 
 If you use CVXPYlayers to differentiate through a log-log convex program, please cite the accompanying [paper](https://web.stanford.edu/~boyd/papers/diff_dgp.html):
 
-```
+```bibtex
 @article{agrawal2020differentiating,
   title={Differentiating through log-log convex programs},
   author={Agrawal, Akshay and Boyd, Stephen},
