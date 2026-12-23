@@ -220,6 +220,8 @@ def _recover_results(
             results.append(_unpack_primal_svec(data, var.shape[0], batch_shape))
         elif var.unpack_fn == "svec_dual":
             results.append(_unpack_svec(data, var.shape[0], batch_shape, var.dual_upper))
+        elif var.unpack_fn == "diag":
+            results.append(data[..., None] * jnp.eye(var.shape[0], dtype=data.dtype))
         elif var.unpack_fn == "reshape":
             results.append(_reshape_fortran(data, batch_shape + var.shape))
         else:

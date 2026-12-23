@@ -283,6 +283,8 @@ def _recover_results(
             result = _unpack_primal_svec(data, var.shape[0], internal_batch)
         elif var.unpack_fn == "svec_dual":
             result = _unpack_svec(data, var.shape[0], internal_batch, var.dual_upper)
+        elif var.unpack_fn == "diag":
+            result = torch.diag_embed(data)
         elif var.unpack_fn == "reshape":
             result = _reshape_fortran(data, internal_batch + var.shape)
         else:
