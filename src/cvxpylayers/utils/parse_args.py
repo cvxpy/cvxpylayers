@@ -76,7 +76,7 @@ class VariableRecovery:
     dual_upper: bool = False
     # Pre-computed fields for JIT compatibility (eliminate conditionals in hot path)
     source: Literal["primal", "dual"] = "primal"  # Which solution to read from
-    unpack_fn: Literal["reshape", "svec_primal", "svec_dual"] = "reshape"  # How to unpack
+    unpack_fn: Literal["reshape", "svec_primal", "svec_dual", "diag"] = "reshape"  # How to unpack
 
 
 @dataclass
@@ -197,6 +197,19 @@ def _build_primal_recovery(
 ) -> VariableRecovery:
     """Build recovery info for a primal variable."""
     start = param_prob.var_id_to_col[var_id_map.get(var.id, var.id)]
+
+    if var.attributes.get("diag"):
+        # CVXPY lowers a diagonal variable to the vector of its n diagonal entries.
+        # (Leaf.is_symmetric() is also True for it, but it is not stored as an svec.)
+        n = var.shape[0]  # type: ignore[index]
+        return VariableRecovery(
+            primal=slice(start, start + n),
+            dual=None,
+            shape=var.shape,
+            source="primal",
+            unpack_fn="diag",
+        )
+
     is_sym = var.is_symmetric() and len(var.shape) >= 2
 
     if is_sym:

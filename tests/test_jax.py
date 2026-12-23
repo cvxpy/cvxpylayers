@@ -237,6 +237,32 @@ def test_sdp():
         )
 
 
+def test_diag_variable():
+    """A diag=True variable is lowered to its n diagonal entries, not to an svec."""
+    n = 3
+    X = cp.Variable((n, n), diag=True)
+    y = cp.Variable(4)
+    C = cp.Parameter((n, n))
+    d = cp.Parameter(4)
+    prob = cp.Problem(cp.Minimize(cp.sum_squares(X - C) + cp.sum_squares(y - d)))
+    layer = CvxpyLayer(prob, parameters=[C, d], variables=[X, y], solver="DIFFCP")
+
+    rng = np.random.default_rng(0)
+    C_jax = jnp.array(rng.standard_normal((n, n)))
+    d_jax = jnp.array(rng.standard_normal(4))
+
+    X_sol, y_sol = layer(C_jax, d_jax)
+    assert X_sol.shape == (n, n)
+    np.testing.assert_allclose(X_sol, jnp.diag(jnp.diag(C_jax)), atol=1e-5)
+    np.testing.assert_allclose(y_sol, d_jax, atol=1e-5)
+
+    C_batch = jnp.array(rng.standard_normal((2, n, n)))
+    X_batch, _ = layer(C_batch, d_jax)
+    assert X_batch.shape == (2, n, n)
+    expected = jnp.stack([jnp.diag(jnp.diag(C_batch[i])) for i in range(2)])
+    np.testing.assert_allclose(X_batch, expected, atol=1e-5)
+
+
 def test_not_enough_parameters():
     x = cp.Variable(1)
     lam = cp.Parameter(1, nonneg=True)

@@ -282,6 +282,37 @@ def test_sdp():
     torch.testing.assert_close(actual, expected, atol=1e-4, rtol=1e-3)
 
 
+def test_diag_variable():
+    """A diag=True variable is lowered to its n diagonal entries, not to an svec."""
+    n = 3
+    X = cp.Variable((n, n), diag=True)
+    y = cp.Variable(4)
+    C = cp.Parameter((n, n))
+    d = cp.Parameter(4)
+    prob = cp.Problem(cp.Minimize(cp.sum_squares(X - C) + cp.sum_squares(y - d)))
+    layer = CvxpyLayer(prob, parameters=[C, d], variables=[X, y], solver="DIFFCP")
+
+    rng = set_seed(0)
+    C_t = torch.tensor(rng.standard_normal((n, n)), requires_grad=True)
+    d_t = torch.tensor(rng.standard_normal(4))
+
+    X_sol, y_sol = layer(C_t, d_t)
+    assert X_sol.shape == (n, n)
+    torch.testing.assert_close(X_sol, torch.diag(torch.diag(C_t)), atol=1e-5, rtol=1e-5)
+    torch.testing.assert_close(y_sol, d_t, atol=1e-5, rtol=1e-5)
+
+    # dX[i, i] / dC[i, i] = 1 and every other entry of the Jacobian is zero.
+    X_sol.sum().backward()
+    torch.testing.assert_close(C_t.grad, torch.eye(n), atol=1e-5, rtol=1e-5)
+
+    C_b = torch.tensor(rng.standard_normal((2, n, n)))
+    X_b, y_b = layer(C_b, d_t)
+    assert X_b.shape == (2, n, n)
+    torch.testing.assert_close(
+        X_b, torch.diag_embed(torch.diagonal(C_b, dim1=-2, dim2=-1)), atol=1e-5, rtol=1e-5
+    )
+
+
 def test_not_enough_parameters():
     x = cp.Variable(1)
     lam = cp.Parameter(1, nonneg=True)
